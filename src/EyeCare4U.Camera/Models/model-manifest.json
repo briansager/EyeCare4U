@@ -1,0 +1,7 @@
+{
+  "model": "OpenCV frontal-face Haar cascade",
+  "sourceCommit": "08da8bc27a49ee819ff0c1e26981e36b449eefa6",
+  "sha256": "0f7d4527844eb514d4a4948e822da90fbb16a34a0bbbbc6adc6498747a5aafb0",
+  "license": "Embedded Intel Open Source Computer Vision Library license; reproduced in licenses/OpenCV-cascade-LICENSE.txt",
+  "purpose": "Experimental frontal face detections only. Not gaze, identity, orientation or attention."
+}

@@ -13,7 +13,7 @@ try {
     }
     [xml]$properties=Get-Content (Join-Path $repository 'Directory.Build.props')
     $version=[string]$properties.Project.PropertyGroup.Version
-    if($version -notmatch '^\d+\.\d+\.\d+-rc\.\d+$'){throw 'A deliberate rc version is required.'}
+    if($version -notmatch '^\d+\.\d+\.\d+-(?:rc|alpha)\.\d+$'){throw 'A deliberate alpha or rc version is required.'}
     [xml]$project=Get-Content 'src/EyeCare4U.App/EyeCare4U.App.csproj'
     $runtime=[string]($project.Project.PropertyGroup | Where-Object RuntimeFrameworkVersion).RuntimeFrameworkVersion
     $sdk=(& dotnet --version).Trim()
@@ -37,12 +37,14 @@ try {
     Invoke-DotNet @('restore','src/EyeCare4U.App/EyeCare4U.App.csproj','--runtime','win-x64','--locked-mode','-p:SelfContained=true')
     Invoke-DotNet @('publish','src/EyeCare4U.App/EyeCare4U.App.csproj','--configuration','Release','--runtime','win-x64','--self-contained','true','--no-restore','--output',$publish,
         '-p:PublishTrimmed=false','-p:PublishAot=false','-p:PublishSingleFile=false','-p:DebugType=None','-p:DebugSymbols=false','-p:ContinuousIntegrationBuild=true',"-p:PathMap=$repository=/_/")
+    # Exercise the exact published native library/model with generated pixels. Never enumerate/open a camera.
+    Invoke-DotNet @('run','--project','tools/EyeCare4U.VisionCheck','--configuration','Release','--no-build','--no-restore','--','--published',$publish)
     function Copy-PackageText([string]$Source,[string]$Name) {
         $text=[IO.File]::ReadAllText((Join-Path $repository $Source)).Replace("`r`n","`n")
         [IO.File]::WriteAllText((Join-Path $publish $Name),$text,[Text.UTF8Encoding]::new($false))
     }
     Copy-PackageText 'docs/PORTABLE-README.md' 'README.txt'
-    Copy-PackageText 'docs/RELEASE-NOTES-0.6.0-rc.1.md' 'RELEASE-NOTES.md'
+    Copy-PackageText "docs/RELEASE-NOTES-$version.md" 'RELEASE-NOTES.md'
     Copy-PackageText 'THIRD-PARTY-NOTICES.md' 'THIRD-PARTY-NOTICES.md'
     $licenses=Join-Path $publish 'licenses'
     New-Item -ItemType Directory -Path $licenses | Out-Null

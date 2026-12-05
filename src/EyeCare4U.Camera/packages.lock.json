@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "FlashCap": {
+        "type": "Direct",
+        "requested": "[1.13.0, )",
+        "resolved": "1.13.0",
+        "contentHash": "JWQfmGqo7mNxXxaWRemSbdmUGQ995ykjVvdKKJt91aPdKaQjUxCspWGtutmh6m3mUwjQiMJGUp8W+AvPq4SEjQ==",
+        "dependencies": {
+          "FlashCap.Core": "1.13.0"
+        }
+      },
+      "OpenCvSharp5": {
+        "type": "Direct",
+        "requested": "[5.1.0.20261125, )",
+        "resolved": "5.1.0.20261125",
+        "contentHash": "UHwnmNFO0OdFHF0LgLnHwsufPljvMQlOul0d3LR9C8D9Ph5qrCO8mRwTQOqvzYl4ae3Sx09Y5H50Lr7SiIwK5Q=="
+      },
+      "OpenCvSharp5.runtime.win.slim": {
+        "type": "Direct",
+        "requested": "[5.1.0.20261125, )",
+        "resolved": "5.1.0.20261125",
+        "contentHash": "Jh2ktO5n4Vw4PyT/oyRzEHGp2vnPPDonIInGyRwhOmTgxNp6asFAYrWRvynqDcpCmNmelvdmJX6n7lHgEZ6goA=="
+      },
+      "FlashCap.Core": {
+        "type": "Transitive",
+        "resolved": "1.13.0",
+        "contentHash": "BwlGr96lEib6nwdhgADjdFAaMFd1+aFmZZT1V2xxjRwRKuLbww/UsH3uFaNPWe9r5qgnR/L2/KDnma+jvMd+Fg=="
+      }
+    },
+    "net10.0-windows7.0/win-x64": {
+      "OpenCvSharp5.runtime.win.slim": {
+        "type": "Direct",
+        "requested": "[5.1.0.20261125, )",
+        "resolved": "5.1.0.20261125",
+        "contentHash": "Jh2ktO5n4Vw4PyT/oyRzEHGp2vnPPDonIInGyRwhOmTgxNp6asFAYrWRvynqDcpCmNmelvdmJX6n7lHgEZ6goA=="
+      }
+    }
+  }
+}

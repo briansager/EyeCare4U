@@ -6,6 +6,7 @@ using EyeCare4U.App.Platform;
 using EyeCare4U.App.ViewModels;
 using EyeCare4U.Core;
 using EyeCare4U.Storage;
+using EyeCare4U.Camera;
 
 namespace EyeCare4U.App;
 
@@ -20,6 +21,7 @@ public partial class App : System.Windows.Application
     private SingleInstanceGuard? _instance;
     private HistoryCollector? _collector;
     private HistoryViewModel? _history;
+    private CameraViewModel? _camera;
     private bool _closing;
     private bool _allowClose;
     private long _lastCheckpoint;
@@ -62,6 +64,9 @@ public partial class App : System.Windows.Application
         _activitySource.Signal+=OnSessionSignal;
         _activitySource.TimeMappingChanged+=OnTimeMappingChanged;
         _history=new HistoryViewModel(service,_viewModel.CapturePreferences,path); _viewModel.AttachHistory(_history);
+        _camera=new CameraViewModel(new CameraPrototype(new DirectShowCaptureFactory(),()=>new OpenCvFaceAnalyzer(
+            System.IO.Path.Combine(AppContext.BaseDirectory,"Models","haarcascade_frontalface_default.xml"))),new WindowsCameraCatalog());
+        _viewModel.AttachCamera(_camera);
         window.Closing+=OnWindowClosing;
         _lastCheckpoint=TimeProvider.System.GetTimestamp();
         _displayRefresh=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(1)};
@@ -73,6 +78,7 @@ public partial class App : System.Windows.Application
         var checkpoint=TimeProvider.System.GetElapsedTime(_lastCheckpoint)>=TimeSpan.FromSeconds(15);
         if(checkpoint) TimeZoneInfo.ClearCachedData();
         _viewModel!.Refresh(); _tray!.Refresh();
+        _camera?.SetSessionAvailable(_session!.Status is ActivityStatus.Active or ActivityStatus.Idle);
         if(checkpoint) { _lastCheckpoint=TimeProvider.System.GetTimestamp(); _ = _history!.CheckpointAsync(); }
     }
     private void OnTimeMappingChanged() { TimeZoneInfo.ClearCachedData(); _collector?.InvalidateMapping(); }
@@ -80,6 +86,7 @@ public partial class App : System.Windows.Application
     {
         if(!Dispatcher.CheckAccess()) { _ = Dispatcher.InvokeAsync(()=>OnSessionSignal(signal)); return; }
         if(_closing) return;
+        _ = _camera?.StopAsync("Windows session or power transition.");
         _session!.Handle(signal); _viewModel!.Refresh(); _tray?.Refresh();
         if(!_closing && _history is not null) _ = _history.CheckpointAsync();
     }
@@ -88,11 +95,14 @@ public partial class App : System.Windows.Application
         if(_allowClose) { Cleanup(); return; }
         e.Cancel=true; if(_closing) return; _closing=true;
         _displayRefresh?.Stop();
+        var cameraStop=_camera?.StopAsync("Application closing.")??Task.CompletedTask;
         _viewModel?.Refresh(); // Final accepted sample and lifecycle transitions.
         StopMonitoring();
         if(sender is Window window) window.IsEnabled=false;
         try
         {
+            await cameraStop;
+            if(_camera is not null) await _camera.DisposeAsync();
             if(_history is not null)
             {
                 await _history.WaitForPendingAsync();
@@ -127,6 +137,7 @@ public partial class App : System.Windows.Application
     }
     protected override void OnExit(ExitEventArgs e)
     {
+        _ = _camera?.StopAsync("Application exit.");
         Cleanup(); _instance?.Dispose(); base.OnExit(e);
     }
 }

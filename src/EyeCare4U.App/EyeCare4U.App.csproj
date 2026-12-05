@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\EyeCare4U.Camera\EyeCare4U.Camera.csproj" />
     <ProjectReference Include="..\EyeCare4U.Core\EyeCare4U.Core.csproj" />
     <ProjectReference Include="..\EyeCare4U.Storage\EyeCare4U.Storage.csproj" />
   </ItemGroup>

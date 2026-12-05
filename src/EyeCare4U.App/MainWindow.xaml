@@ -40,7 +40,7 @@
             <Setter Property="MinHeight" Value="44" /><Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}" />
         </Style>
     </Window.Resources>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+    <ScrollViewer x:Name="OverviewScroller" ScrollChanged="OnOverviewScrollChanged" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                   Focusable="True" AutomationProperties.Name="EyeCare4U overview">
         <StackPanel MaxWidth="720" Margin="20" HorizontalAlignment="Stretch">
             <TextBlock Text="EYECARE4U" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
@@ -112,6 +112,28 @@
             <CheckBox AutomationProperties.Name="Reminder sound" IsChecked="{Binding ReminderSoundEnabled}" Margin="0,4"><AccessText Text="Remin_der sound" TextWrapping="Wrap" /></CheckBox>
             <CheckBox AutomationProperties.Name="Break start and end sounds" IsChecked="{Binding BreakSoundsEnabled}" Margin="0,4"><AccessText Text="Break start/end so_unds" TextWrapping="Wrap" /></CheckBox>
             <TextBlock Text="An optional end sound lets you look away without watching the countdown. A finished timer does not verify eye rest. Windows may suppress notifications during Do Not Disturb or fullscreen use; reminders stay available here and in the tray." Margin="0,8,0,12" />
+            <Border x:Name="CameraPanel" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,16,0,0" DataContext="{Binding Camera}">
+                <StackPanel>
+                    <TextBlock Text="Experimental camera — optional and off by default" FontSize="21" FontWeight="SemiBold" />
+                    <TextBlock Text="Start allows the selected camera to process frames locally in memory. No images/video, identities or camera observations are saved or sent. This experiment never changes activity totals, reminder timing, holds, snooze or break completion." Margin="0,8,0,8" />
+                    <Button Content="_List cameras" Command="{Binding ListCommand}" HorizontalAlignment="Left" />
+                    <TextBlock Text="{Binding CatalogStatus}" Margin="0,0,0,8" />
+                    <Label Target="{Binding ElementName=CameraSelector}" Padding="0,4"><AccessText Text="Experimental camera selection" TextWrapping="Wrap" /></Label>
+                    <ComboBox x:Name="CameraSelector" ItemsSource="{Binding Devices}" SelectedItem="{Binding Selected}" IsEnabled="{Binding CanSelect}" Padding="8" AutomationProperties.Name="Experimental camera selection" />
+                    <TextBlock x:Name="CameraStatusText" Text="{Binding Status}" FontWeight="SemiBold" Margin="0,8,0,4" AutomationProperties.LiveSetting="Off" />
+                    <WrapPanel x:Name="CameraControls">
+                        <Button Content="Start camera prototype" Command="{Binding StartCommand}" AutomationProperties.Name="Start camera prototype" />
+                        <Button x:Name="CameraStopButton" Content="Stop camera" Command="{Binding StopCommand}" AutomationProperties.Name="Stop camera prototype" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding StartAvailability}" />
+                    <TextBlock Text="{Binding Observation}" FontWeight="SemiBold" Margin="0,8,0,4" AutomationProperties.LiveSetting="Off" />
+                    <TextBlock Text="{Binding Metrics}" FontSize="13" AutomationProperties.LiveSetting="Off" />
+                    <TextBlock x:Name="CameraAnnouncementText" Text="{Binding Announcement}" Style="{StaticResource OptionalText}" AutomationProperties.LiveSetting="Polite" />
+                    <CheckBox IsChecked="{Binding PreviewEnabled}" IsEnabled="{Binding CanPreview}" Margin="0,8,0,6" AutomationProperties.Name="Local grayscale camera preview, off by default"><AccessText Text="Local preview (off by default)" TextWrapping="Wrap" /></CheckBox>
+                    <Image Source="{Binding Preview}" MaxWidth="320" MaxHeight="240" Stretch="Uniform" HorizontalAlignment="Left" AutomationProperties.Name="Local grayscale preview, not saved" AutomationProperties.LiveSetting="Off" />
+                    <TextBlock Text="Faces can be missed or falsely detected, including in photos. No face detected does not mean user absent. Face presence is not attention; head orientation, eye gaze and six-metre focus are not measured. Capture stops on lock/suspend, hide/minimize or scrolling the camera controls out of view; returning never restarts capture." Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
             <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,16,0,16" DataContext="{Binding History}">
                 <StackPanel>
                     <TextBlock Text="History — saved on this PC" FontSize="21" FontWeight="SemiBold" />

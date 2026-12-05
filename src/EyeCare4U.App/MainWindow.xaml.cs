@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Input;
+using System.Windows.Controls;
 using EyeCare4U.App.ViewModels;
 
 namespace EyeCare4U.App;
@@ -10,6 +11,7 @@ public partial class MainWindow : Window
 {
     private readonly Dictionary<string,object> _normalBrushes=[];
     private HistoryViewModel? _history;
+    private CameraViewModel? _camera;
     private bool _confirmationVisible;
     private bool _returnHistoryFocus;
     public MainWindow()
@@ -18,19 +20,49 @@ public partial class MainWindow : Window
         foreach(var key in new[]{"PageBrush","BodyBrush","AccentBrush","MutedBrush","PanelBrush","LineBrush","ActivityBrush","ErrorBrush","ConfirmBrush"})
             _normalBrushes[key]=Resources[key];
         ApplyContrast(); SystemParameters.StaticPropertyChanged+=OnSystemParametersChanged;
+        Loaded+=(_,_)=>UpdateCameraVisibility();
+        SizeChanged+=(_,_)=>_ = Dispatcher.InvokeAsync(UpdateCameraVisibility,System.Windows.Threading.DispatcherPriority.Loaded);
+        StateChanged+=(_,_)=>UpdateCameraVisibility();
+        IsVisibleChanged+=(_,_)=>UpdateCameraVisibility();
         DataContextChanged += (_, e) =>
         {
             if (e.OldValue is MainWindowViewModel oldViewModel) oldViewModel.PropertyChanged -= OnViewModelChanged;
             if (e.NewValue is MainWindowViewModel newViewModel) newViewModel.PropertyChanged += OnViewModelChanged;
             AttachHistory((e.NewValue as MainWindowViewModel)?.History);
+            AttachCamera((e.NewValue as MainWindowViewModel)?.Camera);
         };
         Closed += (_, _) =>
         {
             if(DataContext is MainWindowViewModel vm) vm.PropertyChanged-=OnViewModelChanged;
-            AttachHistory(null); SystemParameters.StaticPropertyChanged-=OnSystemParametersChanged;
+            AttachHistory(null); AttachCamera(null); SystemParameters.StaticPropertyChanged-=OnSystemParametersChanged;
         };
     }
 
+    private void AttachCamera(CameraViewModel? camera)
+    {
+        if(ReferenceEquals(_camera,camera)) return;
+        if(_camera is not null) _camera.PropertyChanged-=OnCameraChanged;
+        _camera=camera;
+        if(_camera is not null) _camera.PropertyChanged+=OnCameraChanged;
+        UpdateCameraVisibility();
+    }
+    private void OnCameraChanged(object? sender,PropertyChangedEventArgs e)
+    {
+        if(e.PropertyName==nameof(CameraViewModel.Announcement)) Announce(CameraAnnouncementText);
+    }
+    private void OnOverviewScrollChanged(object sender,ScrollChangedEventArgs e)=>UpdateCameraVisibility();
+    private void UpdateCameraVisibility()
+    {
+        if(_camera is null || !IsLoaded) return;
+        var visible=IsVisible && WindowState!=WindowState.Minimized && CameraControls.IsVisible;
+        if(visible)
+        {
+            var viewport=new Rect(0,0,OverviewScroller.ViewportWidth,OverviewScroller.ViewportHeight);
+            var bounds=CameraControls.TransformToAncestor(OverviewScroller).TransformBounds(new Rect(CameraControls.RenderSize));
+            visible=viewport.Contains(bounds) && bounds.Height>0;
+        }
+        _camera.SetInView(visible);
+    }
     private void OnSystemParametersChanged(object? sender,PropertyChangedEventArgs e)
     {
         if(e.PropertyName==nameof(SystemParameters.HighContrast)) _ = Dispatcher.InvokeAsync(ApplyContrast);
@@ -88,6 +120,7 @@ public partial class MainWindow : Window
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if(e.PropertyName==nameof(MainWindowViewModel.Camera)) AttachCamera((sender as MainWindowViewModel)?.Camera);
         if(e.PropertyName==nameof(MainWindowViewModel.History)) AttachHistory((sender as MainWindowViewModel)?.History);
         if (!IsVisible || !AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged)) return;
         var element = e.PropertyName switch

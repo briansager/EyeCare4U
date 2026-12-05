@@ -2,3 +2,4 @@
 * text=auto eol=lf
 *.ico -text
 third-party/** -text whitespace=-blank-at-eol,-blank-at-eof
+src/EyeCare4U.Camera/Models/*.xml -text

@@ -22,6 +22,8 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private string _selectedInterval = "20";
     private string _customMinutes = "20";
     private int _lastValidCustomMinutes = 20;
+    public CameraViewModel? Camera { get; private set; }
+    public void AttachCamera(CameraViewModel camera) { Camera=camera; Changed(nameof(Camera)); }
     public HistoryViewModel? History { get; private set; }
     public void AttachHistory(HistoryViewModel history) { History=history; Changed(nameof(History)); }
     private TimerState _lastState = TimerState.Ready;

@@ -152,7 +152,7 @@
       "eyecare4u.storage": {
         "type": "Project",
         "dependencies": {
-          "EyeCare4U.Core": "[0.6.0-rc.1, )",
+          "EyeCare4U.Core": "[0.7.0-alpha.1, )",
           "Microsoft.Data.Sqlite": "[11.0.0, )"
         }
       }
