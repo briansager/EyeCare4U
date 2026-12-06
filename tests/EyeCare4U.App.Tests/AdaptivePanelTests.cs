@@ -113,7 +113,10 @@ public sealed class AdaptivePanelTests
             var image = (Image)window.FindName("CameraPreview");
             image.Source = BitmapSource.Create(320, 240, 96, 96, PixelFormats.Gray8, null, new byte[320 * 240], 320);
             Layout(image, 250);
-            Assert.InRange(image.ActualWidth, 1, 250); Assert.Equal(4d / 3, image.ActualWidth / image.ActualHeight, 5);
+            Assert.InRange(image.ActualWidth, 1, 250);
+            // Window UseLayoutRounding can round 187.5 DIPs to a physical pixel boundary.
+            var onePixel = 1 / VisualTreeHelper.GetDpi(image).DpiScaleY;
+            Assert.InRange(Math.Abs(image.ActualHeight - image.ActualWidth * 3 / 4), 0, onePixel);
             Layout(image, 1000); Assert.Equal(320, image.ActualWidth); Assert.Equal(240, image.ActualHeight);
         }
         finally { window.Close(); }
